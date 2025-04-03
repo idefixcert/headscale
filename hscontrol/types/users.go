@@ -200,11 +200,15 @@ func (c *OIDCClaims) Identifier() string {
 // FromClaim overrides a User from OIDC claims.
 // All fields will be updated, except for the ID.
 func (u *User) FromClaim(claims *OIDCClaims) {
-	err := util.ValidateUsername(claims.Username)
+	name := claims.Username
+	if name == "" {
+		name = strings.ReplaceAll(strings.ToLower(claims.Name), " ", "_")
+	}
+	err := util.ValidateUsername(name)
 	if err == nil {
-		u.Name = claims.Username
+		u.Name = name
 	} else {
-		log.Debug().Err(err).Msgf("Username %s is not valid", claims.Username)
+		log.Debug().Err(err).Msgf("Username %s is not valid", name)
 	}
 
 	if claims.EmailVerified {
